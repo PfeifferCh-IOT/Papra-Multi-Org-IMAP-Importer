@@ -1,5 +1,9 @@
 # Papra Multi-Org IMAP Importer (v4.1)
 
+Description:
+Multi-organization IMAP importer for Papra: Fetches email attachments from multiple mailboxes at custom intervals, uploads them via REST API with email metadata (sender, subject, date) as custom properties, and sends separate webhook alerts for errors and successful imports (e.g. Home Assistant).
+The project is written in German, but is largely self-explanatory (or can be translated using the browser's translation function if necessary).
+
 Ein schlanker, selbstgehosteter Python-Dienst für Docker, der beliebig viele IMAP-Postfächer (z. B. bei IONOS, Strato, All-Inkl oder Gmail) abruft, Anhänge automatisch in die jeweilige **Papra-Organisation** hochlädt und wichtige E-Mail-Metadaten (Eingangsdatum, Absender, Empfänger, Betreff) als durchsuchbares Custom Property (`E-Mail-Info`) hinterlegt.
 
 Zusätzlich bietet das System eine **individuelle Intervallsteuerung pro Postfach** sowie **zwei strikt getrennte Webhook-Benachrichtigungslinien** (z. B. für Home Assistant, n8n, Slack oder Discord).
