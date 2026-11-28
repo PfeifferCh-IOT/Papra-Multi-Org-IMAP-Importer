@@ -1,0 +1,18 @@
+alias: Papra Importer - Fehleralarm
+description: Sendet eine Push-Nachricht und erstellt eine Meldung bei Fehlern im Papra IMAP-Importer
+trigger:
+  - platform: webhook
+    webhook_id: papra-importer-alarm
+    allowed_methods:
+      - POST
+    local_only: false
+action:
+  - service: notify.mobile_app_DEIN_HANDY
+    data:
+      title: "Papra Alarm: {{ trigger.json.category }}"
+      message: "Konto: {{ trigger.json.account }}\n{{ trigger.json.message }}"
+  - service: persistent_notification.create
+    data:
+      title: "Papra Alarm: {{ trigger.json.category }}"
+      message: "**Konto:** {{ trigger.json.account }}\n**Details:** {{ trigger.json.message }}"
+mode: queued

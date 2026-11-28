@@ -1,0 +1,36 @@
+{
+  "papra_url": "http://192.168.178.60:1221",
+  "papra_api_key": "ppapi_DEIN_GEHEIMER_API_KEY",
+  "default_interval_minutes": 15,
+  "error_webhook_url": "http://192.168.178.50:8123/api/webhook/papra-importer-alarm",
+  "success_webhook_url": "http://192.168.178.50:8123/api/webhook/papra-importer-info",
+  "webhook_cooldown_minutes": 60,
+  "accounts": [
+    {
+      "active": true,
+      "interval_minutes": 5,
+      "name": "Organisation 1 (Wichtig - alle 5 Min)",
+      "org_id": "org_xxxxxxxxx1",
+      "imap_host": "imap.ionos.de",
+      "imap_user": "archiv-org1@example.de",
+      "imap_pass": "PASSWORT_1"
+    },
+    {
+      "active": true,
+      "name": "Organisation 2 (Standard - alle 15 Min)",
+      "org_id": "org_xxxxxxxxx2",
+      "imap_host": "imap.ionos.de",
+      "imap_user": "archiv-org2@example.de",
+      "imap_pass": "PASSWORT_2"
+    },
+    {
+      "active": false,
+      "interval_minutes": 60,
+      "name": "Organisation 3 (Noch pausiert - später 60 Min)",
+      "org_id": "org_xxxxxxxxx3",
+      "imap_host": "imap.ionos.de",
+      "imap_user": "archiv-org3@example.de",
+      "imap_pass": "PASSWORT_3"
+    }
+  ]
+}

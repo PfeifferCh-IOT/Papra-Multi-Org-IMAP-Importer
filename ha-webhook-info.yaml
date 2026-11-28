@@ -1,0 +1,14 @@
+alias: Papra Importer - Dokumenteneingang
+description: Benachrichtigt bei neu importierten E-Mail-Dokumenten inkl. Organisation
+trigger:
+  - platform: webhook
+    webhook_id: papra-importer-info
+    allowed_methods:
+      - POST
+    local_only: false
+action:
+  - service: notify.mobile_app_DEIN_HANDY
+    data:
+      title: "Papra Eingang ({{ trigger.json.org_name }})"
+      message: "{{ trigger.json.document_count }} Dokument(e) in #{{ trigger.json.org_id }} ({{ trigger.json.org_name }}) gespeichert.\nVon: {{ trigger.json.sender }}\nBetreff: {{ trigger.json.subject }}"
+mode: queued
