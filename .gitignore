@@ -1,0 +1,9 @@
+# Echte Zugangsdaten und API-Keys niemals auf GitHub hochladen!
+accounts.json
+config/accounts.json
+
+# Python & OS Cache
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
