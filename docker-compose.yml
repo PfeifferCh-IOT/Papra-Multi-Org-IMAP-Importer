@@ -1,0 +1,22 @@
+services:
+  papra:
+    image: ghcr.io/papra-hq/papra:latest
+    container_name: papra
+    restart: unless-stopped
+    ports:
+      - "1221:1221"
+    environment:
+      - APP_BASE_URL=http://localhost:1221
+      - BETTER_AUTH_SECRET=BITTE_DURCH_ZUFALLSSTRING_ERSETZEN
+    volumes:
+      - ./papra-data:/app/data
+
+  papra-imap-fetcher:
+    image: python:3.12-slim
+    container_name: papra-imap-fetcher
+    restart: unless-stopped
+    command: python -u /config/fetch.py
+    volumes:
+      - ./imap-fetcher:/config:ro
+    depends_on:
+      - papra
