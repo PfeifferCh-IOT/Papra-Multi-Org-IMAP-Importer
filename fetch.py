@@ -10,10 +10,13 @@ import urllib.error
 import socket
 from email.header import decode_header
 
+VERSION = "4.4"
 ALLOWED_EXT = ('.pdf', '.png', '.jpg', '.jpeg', '.webp', '.txt', '.md', '.doc', '.docx', '.xls', '.xlsx', '.csv')
 PROPERTY_NAME = "E-Mail-Info"
 DEFAULT_INTERVAL_MIN = 15
 DEFAULT_COOLDOWN_MIN = 60
+
+print(f"[Papra IMAP-Fetcher v{VERSION}] Skript geladen (Erlaubte Endungen: {', '.join(ALLOWED_EXT)})", flush=True)
 
 last_checked = {}
 last_alert_sent = {}
@@ -35,6 +38,7 @@ def send_error_webhook(webhook_url, category, source_name, details):
     payload = json.dumps({
         "event": "error",
         "source": "papra-imap-fetcher",
+        "version": VERSION,
         "category": category,
         "account": source_name,
         "message": details,
@@ -46,7 +50,7 @@ def send_error_webhook(webhook_url, category, source_name, details):
         req = urllib.request.Request(
             url,
             data=payload,
-            headers={"Content-Type": "application/json", "User-Agent": "Papra-IMAP-Fetcher/4.2"},
+            headers={"Content-Type": "application/json", "User-Agent": f"Papra-IMAP-Fetcher/{VERSION}"},
             method="POST"
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -64,6 +68,7 @@ def send_success_webhook(webhook_url, org_id, org_name, doc_names, sender, subje
     payload = json.dumps({
         "event": "import",
         "source": "papra-imap-fetcher",
+        "version": VERSION,
         "org_id": org_id,
         "org_name": org_name,
         "document_count": count,
@@ -78,7 +83,7 @@ def send_success_webhook(webhook_url, org_id, org_name, doc_names, sender, subje
         req = urllib.request.Request(
             url,
             data=payload,
-            headers={"Content-Type": "application/json", "User-Agent": "Papra-IMAP-Fetcher/4.2"},
+            headers={"Content-Type": "application/json", "User-Agent": f"Papra-IMAP-Fetcher/{VERSION}"},
             method="POST"
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
@@ -204,10 +209,12 @@ def process_accounts():
 
         last_checked[acc_key] = now
         mail = None
+        imap_connected = False
 
         try:
             mail = imaplib.IMAP4_SSL(acc['imap_host'], 993)
             mail.login(acc['imap_user'], acc['imap_pass'])
+            imap_connected = True
             mail.select('INBOX')
             _, data = mail.search(None, 'UNSEEN')
 
@@ -258,25 +265,32 @@ def process_accounts():
             print(f"[{acc_name}] [{cat}] {msg_out}", flush=True)
             send_error_webhook(error_webhook, cat, acc_name, msg_out)
 
-        except (socket.error, OSError) as e:
-            cat = "Mail-Fehler"
-            msg_out = f"Mailserver nicht erreichbar ({acc.get('imap_host')}): {e}"
-            print(f"[{acc_name}] [{cat}] {msg_out}", flush=True)
-            send_error_webhook(error_webhook, cat, acc_name, msg_out)
-
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
                 cat = "Authentifizierungs-Fehler"
-                msg_out = f"Papra API-Key ungueltig oder fehlende Berechtigung (HTTP {e.code})"
+                msg_out = f"Papra API-Key ungueltig oder fehlende Berechtigung fuer Org #{org_id} (HTTP {e.code} bei {e.url})"
+            elif e.code == 404:
+                cat = "API-Fehler"
+                msg_out = f"Papra Endpunkt oder Organisation #{org_id} nicht gefunden (HTTP 404 bei {e.url})"
             else:
                 cat = "API-Fehler"
-                msg_out = f"Papra API-Fehler (HTTP {e.code} {e.reason})"
+                msg_out = f"Papra API-Fehler (HTTP {e.code} {e.reason} bei {e.url})"
             print(f"[{acc_name}] [{cat}] {msg_out}", flush=True)
             send_error_webhook(error_webhook, cat, acc_name, msg_out)
 
         except urllib.error.URLError as e:
             cat = "API-Fehler"
             msg_out = f"Papra-Server unter {papra_url} nicht erreichbar: {e.reason}"
+            print(f"[{acc_name}] [{cat}] {msg_out}", flush=True)
+            send_error_webhook(error_webhook, cat, acc_name, msg_out)
+
+        except (socket.error, OSError) as e:
+            if not imap_connected:
+                cat = "Mail-Fehler"
+                msg_out = f"Mailserver nicht erreichbar ({acc.get('imap_host')}:993): {e}"
+            else:
+                cat = "Netzwerk-Fehler"
+                msg_out = f"Netzwerkfehler waehrend Verarbeitung: {e}"
             print(f"[{acc_name}] [{cat}] {msg_out}", flush=True)
             send_error_webhook(error_webhook, cat, acc_name, msg_out)
 
@@ -294,7 +308,7 @@ def process_accounts():
                     pass
 
 if __name__ == '__main__':
-    print("Papra IMAP-Fetcher v4.2 (Intervall-Steuerung, Debug-Logging & duale Webhooks) gestartet...", flush=True)
+    print(f"[Papra IMAP-Fetcher v{VERSION}] Hintergrund-Dienst gestartet (Pruefzyklus: 60s)...", flush=True)
     while True:
         process_accounts()
         time.sleep(60)
