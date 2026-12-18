@@ -10,7 +10,7 @@ import urllib.error
 import socket
 from email.header import decode_header
 
-VERSION = "4.4"
+VERSION = "4.5"
 ALLOWED_EXT = ('.pdf', '.png', '.jpg', '.jpeg', '.webp', '.txt', '.md', '.doc', '.docx', '.xls', '.xlsx', '.csv')
 PROPERTY_NAME = "E-Mail-Info"
 DEFAULT_INTERVAL_MIN = 15
@@ -124,6 +124,13 @@ def api_request(url, api_key, data=None, headers=None, method='POST'):
         body = resp.read().decode('utf-8')
         return json.loads(body) if body else {}
 
+def verify_papra_connection(papra_url, api_key, org_id):
+    api_request(
+        f"{papra_url}/api/organizations/{org_id}/custom-properties",
+        api_key,
+        method='GET'
+    )
+
 def get_or_create_email_property(papra_url, api_key, org_id):
     res = api_request(
         f"{papra_url}/api/organizations/{org_id}/custom-properties",
@@ -212,6 +219,8 @@ def process_accounts():
         imap_connected = False
 
         try:
+            verify_papra_connection(papra_url, api_key, org_id)
+
             mail = imaplib.IMAP4_SSL(acc['imap_host'], 993)
             mail.login(acc['imap_user'], acc['imap_pass'])
             imap_connected = True
@@ -220,7 +229,7 @@ def process_accounts():
 
             msg_ids = data[0].split() if data and data[0] else []
             for num in msg_ids:
-                _, msg_data = mail.fetch(num, '(RFC822)')
+                _, msg_data = mail.fetch(num, '(BODY.PEEK[])')
                 raw_email = msg_data[0][1]
                 msg = email.message_from_bytes(raw_email)
 
@@ -248,6 +257,8 @@ def process_accounts():
                             print(f"[{acc_name}] Hochgeladen inkl. E-Mail-Info: {filename}", flush=True)
                         else:
                             print(f"[{acc_name}] Anhang ignoriert (Endung nicht erlaubt): {filename}", flush=True)
+
+                mail.store(num, '+FLAGS', '\Seen')
 
                 if imported_docs:
                     send_success_webhook(success_webhook, org_id, acc_name, imported_docs, sender, subject)
