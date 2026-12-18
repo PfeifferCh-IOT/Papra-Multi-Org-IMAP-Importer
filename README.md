@@ -1,4 +1,4 @@
-# Papra Multi-Org IMAP Importer
+# Papra Multi-Org IMAP Importer (v4.5)
 
 Ein leichtgewichtiger, abhängigkeitsfreier Python-Dienst für Docker, der E-Mail-Anhänge aus beliebig vielen IMAP-Postfächern automatisch abruft, per REST-API in verschiedene **Papra**-Organisationen hochlädt und wichtige E-Mail-Metadaten (Absender, Empfänger, Betreff, Eingangsdatum) direkt als benutzerdefinierte Eigenschaft (*Custom Property*) am Dokument speichert.
 
@@ -7,6 +7,7 @@ Ein leichtgewichtiger, abhängigkeitsfreier Python-Dienst für Docker, der E-Mai
 ## Funktionsumfang
 
 * **Multi-Organisations- & Multi-Account-Fähigkeit:** Verwaltet beliebig viele E-Mail-Postfächer über eine zentrale `accounts.json` und ordnet jedes Postfach einer eigenen Papra-`org_id` zu.
+* **Vorab-API-Prüfung & `BODY.PEEK[]`-Schutz gegen Datenverlust:** Vor jedem IMAP-Login prüft das Skript die Erreichbarkeit von Papra, den API-Key und die `org_id`. E-Mails werden per `(BODY.PEEK[])` abgerufen und erst dann als gelesen (`\Seen`) markiert, wenn alle Anhänge erfolgreich hochgeladen wurden – bei Fehlern bleibt die Mail ungelesen erhalten.
 * **Individuelle Abrufintervalle:** Jedes Postfach kann über `interval_minutes` in einem eigenen Takt geprüft werden (z. B. 5 Minuten für Rechnungen, 60 Minuten für Archive).
 * **Automatische E-Mail-Metadaten:** Legt bei Bedarf automatisch die Custom Property `E-Mail-Info` in der jeweiligen Papra-Organisation an und befüllt sie mit Eingangsdatum, Absender, Empfänger und Betreff.
 * **Breite Formatunterstützung:** Importiert `.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.txt`, `.md`, `.doc`, `.docx`, `.xls`, `.xlsx` und `.csv` (inklusive `inline`-Anhängen).
@@ -23,7 +24,7 @@ Ein leichtgewichtiger, abhängigkeitsfreier Python-Dienst für Docker, der E-Mai
 papra-imap-fetcher/
 ├── docker-compose.yml       # Docker-Setup für Papra & Importer
 ├── config/
-│   ├── fetch.py             # Hauptskript (v4.4)
+│   ├── fetch.py             # Hauptskript (v4.5)
 │   ├── accounts.example.json # Vorlage für die Konfiguration
 │   └── accounts.json        # Deine echte Konfiguration (nicht in Git!)
 ├── ha-webhook-alarm.yaml    # Home Assistant Automation für Fehleralarme
@@ -91,8 +92,8 @@ docker compose up -d
 
 Beim Start gibt der Container sofort seine aktive Version und die erlaubten Dateiendungen ins Protokoll aus:
 ```text
-[Papra IMAP-Fetcher v4.4] Skript geladen (Erlaubte Endungen: .pdf, .png, .jpg, .jpeg, .webp, .txt, .md, .doc, .docx, .xls, .xlsx, .csv)
-[Papra IMAP-Fetcher v4.4] Hintergrund-Dienst gestartet (Pruefzyklus: 60s)...
+[Papra IMAP-Fetcher v4.5] Skript geladen (Erlaubte Endungen: .pdf, .png, .jpg, .jpeg, .webp, .txt, .md, .doc, .docx, .xls, .xlsx, .csv)
+[Papra IMAP-Fetcher v4.5] Hintergrund-Dienst gestartet (Pruefzyklus: 60s)...
 ```
 
 ---
