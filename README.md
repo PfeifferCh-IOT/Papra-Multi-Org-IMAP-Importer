@@ -1,4 +1,4 @@
-# Papra Multi-Org IMAP Importer (v4.4)
+# Papra Multi-Org IMAP Importer
 
 Ein leichtgewichtiger, abhängigkeitsfreier Python-Dienst für Docker, der E-Mail-Anhänge aus beliebig vielen IMAP-Postfächern automatisch abruft, per REST-API in verschiedene **Papra**-Organisationen hochlädt und wichtige E-Mail-Metadaten (Absender, Empfänger, Betreff, Eingangsdatum) direkt als benutzerdefinierte Eigenschaft (*Custom Property*) am Dokument speichert.
 
